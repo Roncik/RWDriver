@@ -1,0 +1,77 @@
+;
+; 2NDDRIVER.inf
+;
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=System ; TODO: specify appropriate Class
+ClassGuid={4d36e97d-e325-11ce-bfc1-08002be10318} ; TODO: specify appropriate ClassGuid
+Provider=%ManufacturerName%
+CatalogFile=2NDDRIVER.cat
+DriverVer= ; TODO: set DriverVer in stampinf property pages
+PnpLockdown=1
+
+[DestinationDirs]
+DefaultDestDir = 12
+2NDDRIVER_Device_CoInstaller_CopyFiles = 11
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+2NDDRIVER.sys  = 1,,
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll=1 ; make sure the number matches with SourceDisksNames
+
+;*****************************************
+; Install Section
+;*****************************************
+
+[Manufacturer]
+%ManufacturerName%=Standard,NT$ARCH$
+
+[Standard.NT$ARCH$]
+%2NDDRIVER.DeviceDesc%=2NDDRIVER_Device, Root\2NDDRIVER ; TODO: edit hw-id
+
+[2NDDRIVER_Device.NT]
+CopyFiles=Drivers_Dir
+
+[Drivers_Dir]
+2NDDRIVER.sys
+
+;-------------- Service installation
+[2NDDRIVER_Device.NT.Services]
+AddService = 2NDDRIVER,%SPSVCINST_ASSOCSERVICE%, 2NDDRIVER_Service_Inst
+
+; -------------- 2NDDRIVER driver install sections
+[2NDDRIVER_Service_Inst]
+DisplayName    = %2NDDRIVER.SVCDESC%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %12%\2NDDRIVER.sys
+
+;
+;--- 2NDDRIVER_Device Coinstaller installation ------
+;
+
+[2NDDRIVER_Device.NT.CoInstallers]
+AddReg=2NDDRIVER_Device_CoInstaller_AddReg
+CopyFiles=2NDDRIVER_Device_CoInstaller_CopyFiles
+
+[2NDDRIVER_Device_CoInstaller_AddReg]
+HKR,,CoInstallers32,0x00010000, "WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll,WdfCoInstaller"
+
+[2NDDRIVER_Device_CoInstaller_CopyFiles]
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll
+
+[2NDDRIVER_Device.NT.Wdf]
+KmdfService =  2NDDRIVER, 2NDDRIVER_wdfsect
+[2NDDRIVER_wdfsect]
+KmdfLibraryVersion = $KMDFVERSION$
+
+[Strings]
+SPSVCINST_ASSOCSERVICE= 0x00000002
+ManufacturerName="<Your manufacturer name>" ;TODO: Replace with your manufacturer name
+DiskName = "2NDDRIVER Installation Disk"
+2NDDRIVER.DeviceDesc = "2NDDRIVER Device"
+2NDDRIVER.SVCDESC = "2NDDRIVER Service"
